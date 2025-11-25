@@ -1,0 +1,68 @@
+
+
+services:
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "8081:80"
+    volumes:
+      - ./app:/var/www/html
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - php
+    networks:
+      - kasir-network
+
+  php:
+    build:
+      context: ./app
+      dockerfile: Dockerfile
+    volumes:
+      - ./app:/var/www/html
+    networks:
+      - kasir-network
+    depends_on:
+      - mysql
+
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: kasir_db
+      MYSQL_USER: kasir_user
+      MYSQL_PASSWORD: kasir_password
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./mysql/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - kasir-network
+    
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-prootpassword"]
+      timeout: 20s
+      retries: 10
+      start_period: 30s
+
+  cron-backup:
+    image: mysql:8.0
+    volumes:
+      - ./backup:/backup
+      - ./cron/backup.sh:/backup.sh
+    entrypoint: ["/bin/bash", "-c"]
+    command: |
+      "
+      apt-get update && apt-get install -y cron && 
+      echo '0 2 * * * /bin/bash /backup.sh' | crontab - &&
+      cron -f
+      "
+    depends_on:
+      - mysql
+    networks:
+      - kasir-network
+
+volumes:
+  mysql_data:
+
+networks:
+  kasir-network:
+    driver: bridge

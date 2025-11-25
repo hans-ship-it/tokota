@@ -1,0 +1,29 @@
+{
+    "name": "tokota/kasir-system",
+    "description": "Sistem Kasir Mini (Warung) Production-Ready",
+    "type": "project",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Tokota Team",
+            "email": "dev@tokota.com"
+        }
+    ],
+    "require": {
+        "php": "^8.1",
+        "tecnickcom/tcpdf": "^6.6",
+        "monolog/monolog": "^2.9"
+    },
+    "autoload": {
+        "files": [
+            "functions.php"
+        ]
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "preferred-install": "dist",
+        "sort-packages": true
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}
